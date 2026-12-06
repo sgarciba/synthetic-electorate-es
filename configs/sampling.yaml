@@ -1,0 +1,2 @@
+# Stage 3a: weighted, stratified subsample (src/synthetic_electorate/personas/sample.py).
+# To define: sample size, strata variables, use of PESO, seed.

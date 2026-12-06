@@ -1,0 +1,777 @@
+# =============================================================================
+# APPROVED 2026-12-06. Decisions and their reasons are in review_log at the end.
+# =============================================================================
+# Variable map: CIS study 3584 "Preelectoral elecciones generales 2026"
+# (N = 45,074, fieldwork 7–30 Oct 2026) -> persona layers L1–L4, target, weight.
+#
+# Sources: data/raw/MD3584/cues3584.pdf (question wording), 3584.sav metadata
+# via data/interim/cis_3584_codebook.json (variable labels + answer codes).
+# Every variable name below exists in the data file (checked when this was generated).
+# 'values' are copied from the codebook. 'flags' = things to decide or that are missing.
+# =============================================================================
+status: APPROVED
+study: 3584
+target:
+  vote_intention:
+    variable: INTENCIONGR
+    cis_label: Intención de voto en las elecciones generales de 2026 [recodificada]
+    question: P3. En las próximas elecciones generales del 29 de noviembre, ¿a qué partido votaría Ud.? (RESPUESTA
+      ESPONTÁNEA)
+    use: 'Primary target: direct vote intention for 29N (recoded to the candidacies actually standing).'
+    values:
+      1: PSOE
+      2: PP
+      3: VOX
+      6: PACMA
+      8: Podemos
+      12: Falange Española de las JONS
+      13: Escaños en Blanco
+      27: Frente Obrero
+      28: Se Acabó La Fiesta
+      30: Frente Amplio (CHA-FA en Aragón y Comuns-FA en Cataluña)
+      31: Democracia 21
+      33: PCTE
+      101: Adelante Andalucía
+      202: Teruel Existe
+      404: Ara Més-Front Ampli
+      506: Drago Canarias Verdes
+      507: Coalición Canaria-Municipalistas Primero Canarias
+      508: UPC (Unidad del Pueblo Canario)
+      601: PRC
+      801: UPL
+      802: Soria Ya!
+      901: ERC
+      902: Junts
+      1004: 'Compromís: Front Valencià'
+      1201: BNG
+      1501: UPN-PP
+      1502: Geroa Bai
+      1601: EAJ-PNV
+      1602: EH Bildu
+      8995: Otro partido
+      8996: En blanco
+      9977: Voto nulo
+      9997: No votaría
+      9998: No sabe todavía
+      9999: N.C.
+    notes:
+    - Raw spontaneous answer is INTENCIONG (145 codes, includes old party labels such as Cs, Unidas Podemos, SUMAR).
+      The R version groups them into actual 2026 candidacies.
+    - 'Non-substantive codes: 8996 En blanco, 9977 Voto nulo, 9997 No votaría, 9998 No sabe todavía, 9999 N.C.'
+    - 'DECIDED (2026-12-06): INTENCIONGR is the target. VOTOSIMG is kept only as a reference series.'
+  vote_plus_sympathy:
+    variable: VOTOSIMG
+    cis_label: Voto+simpatía en elecciones generales de 2026 [recodificada]
+    question: 'P3. En las próximas elecciones generales del 29 de noviembre, ¿a qué partido votaría Ud.? (RESPUESTA
+      ESPONTÁNEA) + P5. Sin ningún compromiso por su parte, ¿me podría decir por qué partido siente Ud. más simpatía?
+      (filtro: P3 = blanco, nulo, no votaría, N.S. o N.C.)'
+    use: 'Secondary target: vote + sympathy (''voto+simpatía''), the CIS''s usual published series.'
+    values:
+      1: PSOE
+      2: PP
+      3: VOX
+      6: PACMA
+      8: Podemos
+      12: Falange Española de las JONS
+      13: Escaños en Blanco
+      27: Frente Obrero
+      28: Se Acabó La Fiesta
+      30: Frente Amplio (CHA-FA en Aragón y Comuns-FA en Cataluña)
+      31: Democracia 21
+      32: Iustitia Europa
+      33: PCTE
+      101: Adelante Andalucía
+      202: Teruel Existe
+      404: Ara Més-Front Ampli
+      506: Drago Canarias Verdes
+      507: Coalición Canaria-Municipalistas Primero Canarias
+      508: UPC (Unidad del Pueblo Canario)
+      802: Soria Ya!
+      901: ERC
+      902: Junts
+      1004: 'Compromís: Front Valencià'
+      1201: BNG
+      1501: UPN-PP
+      1502: Geroa Bai
+      1601: EAJ-PNV
+      1602: EH Bildu
+      8995: Otro partido
+      8996: En blanco
+      9977: Voto nulo
+      9997: Ninguno
+      9998: N.S.
+      9999: N.C.
+    notes:
+    - Built by CIS from INTENCIONG and, for those without a party, SIMPATIA. Here 9997 = 'Ninguno' and 9998 = 'N.S.'
+      (different labels from INTENCIONGR).
+  related_not_targets:
+    SIMPATIAR: Sympathy only (filtered; 0 = No procede). Already folded into VOTOSIMG.
+    INTENCIONGALTERR: P4 second-choice party; useful for L3 or for vote-transfer analysis.
+    PROBVOTO: P2 probability of voting 0–10 (98 N.S., 99 N.C.); needed for any turnout model.
+    PROBPARTIDOS_1..26: P6 propensity to vote (0–10) for each party; 7..26 asked only in the party's own region
+      (96 declared missing).
+  vote_bloc:
+    source: INTENCIONGR
+    derived_variable: BLOQUE
+    use: 'Aggregated target: ideological bloc of the party. The official Interior results must be grouped with this
+      SAME table before comparing.'
+    groups:
+    - IZQUIERDA
+    - CENTRO_IZQUIERDA
+    - CENTRO_DERECHA
+    - DERECHA
+    rule: Party-level expert placement on the economic/social left-right axis (not by nationalism or government
+      support), taken from ChatGPT's answer of 2026-12-06 (configs/party_blocs_chatgpt_2026-12-06.csv) with the
+      overrides noted below. voter_mean_ideology (weighted mean ESCIDEOL of the party's voters in 3584) is kept
+      as a cross-check only.
+    mapping:
+      1 PSOE:
+        bloc: CENTRO_IZQUIERDA
+        chatgpt_group: CENTRO-IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.56
+        n: 12323
+      2 PP:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 7.12
+        n: 8611
+      3 VOX:
+        bloc: DERECHA
+        chatgpt_group: DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 7.81
+        n: 6367
+      6 PACMA:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: LOW
+        voter_mean_ideology: 4.2
+        n: 74
+      8 Podemos:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.0
+        n: 417
+      12 Falange Española de las JONS:
+        bloc: DERECHA
+        chatgpt_group: DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 7.6
+        n: 41
+      13 Escaños en Blanco:
+        bloc: OTRO_PARTIDO
+        chatgpt_group: CENTRO-IZQUIERDA
+        chatgpt_confidence: LOW
+        voter_mean_ideology: 5.37
+        n: 8
+        note: 'Override of ChatGPT (CENTRO-IZQUIERDA, LOW): no left-right ideology; treated like ''Otro partido''.
+          Decided 2026-12-06.'
+      27 Frente Obrero:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 4.42
+        n: 60
+        note: Kept IZQUIERDA as ChatGPT says, although its voters average 4.42 and it is socially conservative and
+          Spanish-nationalist. Decided 2026-12-06.
+      28 Se Acabó La Fiesta:
+        bloc: DERECHA
+        chatgpt_group: DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 6.76
+        n: 468
+        note: Voters average 6.76, less right than PP's (7.12); expert placement kept.
+      30 Frente Amplio (CHA-FA en Aragón y Comuns-FA en Cataluña):
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.16
+        n: 1693
+      31 Democracia 21:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: LOW
+        voter_mean_ideology: 4.78
+        n: 37
+      33 PCTE:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 1.46
+        n: 6
+      101 Adelante Andalucía:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.38
+        n: 506
+      202 Teruel Existe:
+        bloc: CENTRO_IZQUIERDA
+        chatgpt_group: CENTRO-IZQUIERDA
+        chatgpt_confidence: LOW
+        voter_mean_ideology: 3.69
+        n: 15
+      404 Ara Més-Front Ampli:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.49
+        n: 101
+      506 Drago Canarias Verdes:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 3.96
+        n: 3
+      507 Coalición Canaria-Municipalistas Primero Canarias:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 5.05
+        n: 76
+      508 UPC (Unidad del Pueblo Canario):
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 2.37
+        n: 158
+      802 Soria Ya!:
+        bloc: CENTRO_IZQUIERDA
+        chatgpt_group: CENTRO-IZQUIERDA
+        chatgpt_confidence: LOW
+        voter_mean_ideology: 4.86
+        n: 21
+      901 ERC:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.41
+        n: 961
+      902 Junts:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 5.43
+        n: 343
+      '1004 Compromís: Front Valencià':
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.29
+        n: 526
+      1201 BNG:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 2.27
+        n: 474
+      1501 UPN-PP:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 7.56
+        n: 107
+      1502 Geroa Bai:
+        bloc: CENTRO_IZQUIERDA
+        chatgpt_group: CENTRO-IZQUIERDA
+        chatgpt_confidence: MEDIUM
+        voter_mean_ideology: 2.71
+        n: 7
+      1601 EAJ-PNV:
+        bloc: CENTRO_DERECHA
+        chatgpt_group: CENTRO-DERECHA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 4.49
+        n: 252
+        note: Voters average 4.49, slightly left of centre; expert placement kept.
+      1602 EH Bildu:
+        bloc: IZQUIERDA
+        chatgpt_group: IZQUIERDA
+        chatgpt_confidence: HIGH
+        voter_mean_ideology: 1.96
+        n: 715
+    non_party_codes:
+      8995 Otro partido: OTRO_PARTIDO
+      8996 En blanco: BLANCO
+      9977 Voto nulo: NULO
+      9997 No votaría: NO_VOTARIA
+      9998 No sabe todavía: INDECISO
+      9999 N.C.: NC
+    weighted_shares_pct:
+      CENTRO_IZQUIERDA: 28.8
+      CENTRO_DERECHA: 18.7
+      DERECHA: 16.3
+      INDECISO: 15.8
+      IZQUIERDA: 11.8
+      NC: 2.3
+      OTRO_PARTIDO: 2.3
+      NO_VOTARIA: 1.6
+      BLANCO: 1.5
+      NULO: 0.8
+    flags:
+    - Sources cited by ChatGPT are NOT verified (e.g. 'EFE, 14 October 2026', 'Més per Mallorca statutes 2026',
+      'UPC official coalition agreement 2026'). Spot-check before citing.
+    - CENTRO_IZQUIERDA is in practice PSOE (28.7 of 28.8 points). PSOE voters place themselves almost as far left
+      as IZQUIERDA voters (2.56 vs 2.29).
+    - About a quarter of respondents have no party (undecided, blank, null, won't vote, no answer, other). How to
+      treat them in validation is a separate decision.
+    history:
+    - '2026-12-06: first draft used a 3-group rule based on voters'' self-placement; replaced by this 4-group expert
+      placement the same day.'
+L1_demographics:
+  sex:
+    variable: SEXO
+    cis_label: Sexo de la persona entrevistada
+    question: A1. (sexo, registrado por el entrevistador)
+    use: L1 sex
+    values:
+      1: Hombre
+      2: Mujer
+  age:
+    variable: EDADEXACTA
+    cis_label: Edad de la persona entrevistada
+    question: A2. [EDAD] _____ años
+    use: 'L1 age in years (18–99). No age-group variable in the file: derive one, see segments.age_group.'
+    values: 0 codes, see data/interim/cis_3584_codebook.json
+  region:
+    variable: CCAA
+    cis_label: Comunidad autónoma
+    question: PC1. ¿Me puede decir en qué provincia y municipio está empadronado...?
+    use: L1 autonomous community
+    values:
+      1: Andalucía
+      2: Aragón
+      3: Asturias (Principado de)
+      4: Balears (Illes)
+      5: Canarias
+      6: Cantabria
+      7: Castilla-La Mancha
+      8: Castilla y León
+      9: Cataluña
+      10: Comunitat Valenciana
+      11: Extremadura
+      12: Galicia
+      13: Madrid (Comunidad de)
+      14: Murcia (Región de)
+      15: Navarra (Comunidad Foral de)
+      16: País Vasco
+      17: Rioja (La)
+      18: Ceuta (Ciudad Autónoma de)
+      19: Melilla (Ciudad Autónoma de)
+    notes:
+    - Province (PROV, 52 codes) and municipality (MUN, only 65 large municipalities labelled) are also available.
+  municipality_size:
+    variable: TAMUNI
+    cis_label: Tamaño de municipio
+    question: Derived by CIS from the municipality (not asked).
+    use: L1 municipality size (7 bands)
+    values:
+      1: Menos o igual a 2.000 habitantes
+      2: 2.001 a 10.000 habitantes
+      3: 10.001 a 50.000 habitantes
+      4: 50.001 a 100.000 habitantes
+      5: 100.001 a 400.000 habitantes
+      6: 400.001 a 1.000.000 habitantes
+      7: Más de 1.000.000 habitantes
+    notes:
+    - CAPITAL (1 regional capital, 2 provincial capital, 3 other) is a possible extra.
+  education:
+    variable: ESTUDIOS
+    cis_label: Estudios de la persona entrevistada
+    question: Recoded by CIS from C5 (ESCUELA) + C5a (NIVELESTENTREV).
+    use: L1 education, 8 categories (recommended for personas)
+    values:
+      1: Sin estudios
+      2: Primaria
+      3: Secundaria 1ª etapa
+      4: Secundaria 2ª etapa
+      5: F.P.
+      6: Superiores
+      7: Otros
+      9: N.C.
+    notes:
+    - 'Detailed alternative: NIVELESTENTREV (C5a, 14 codes; 0 = No procede when ESCUELA ≠ 3).'
+    - 'DECIDED (2026-12-06): use ESTUDIOS.'
+L2_social_position:
+  employment_status:
+    variable: SITLAB
+    cis_label: Situación laboral de la persona entrevistada
+    question: C8. ¿En qué situación laboral se encuentra Ud. actualmente?
+    use: L2 labour-market status
+    values:
+      1: Trabaja
+      2: Jubilado/a o pensionista (anteriormente ha trabajado)
+      3: Pensionista (anteriormente no ha trabajado)
+      4: En paro y ha trabajado antes
+      5: En paro y busca su primer empleo
+      6: Estudiante
+      7: Trabajo doméstico no remunerado
+      8: Otra situación
+      9: N.C.
+  occupation:
+    variable: CNO11R
+    cis_label: Población activa e inactiva
+    question: Recoded by CIS from C8 (SITLAB) + C8b (CNO11).
+    use: L2 occupation (CNO-11 major group) for workers + inactivity status for the rest; covers everyone.
+    values:
+      1: Directores/as y gerentes
+      2: Profesionales, científicos/as e intelectuales
+      3: Técnicos/as y profesionales de nivel medio
+      4: Personal de apoyo administrativo
+      5: Trabajadores/as de los servicios y vendedores/as de comercios y mercados
+      6: Agricultores/as y trabajadores/as agropecuarios/as, forestales y pesqueros/as
+      7: Oficiales/as, operarios/as y artesanos/as
+      8: Operadores/as de instalaciones y máquinas y ensambladores/as
+      9: Ocupaciones elementales
+      10: Ocupaciones militares y cuerpos policiales
+      11: Otra ocupación
+      12: Jubilado o pensionista (anteriormente ha trabajado)
+      13: Estudiante
+      14: Trabajo doméstico no remunerado
+      15: Otra situación inactiva
+      16: Parados/as
+      99: N.C.
+    notes:
+    - Raw CNO11 (C8b) is asked only if SITLAB = 1 (works); 0 = No procede for everyone else. Unemployed people get
+      no past occupation (CNO11R = 16 'Parados/as').
+  employment_relation:
+    variable: RELALAB
+    cis_label: Situación profesional de la persona entrevistada
+    question: C8a. ¿Ud. trabaja como...?
+    use: L2 employee / self-employed / employer (workers only; 0 = No procede).
+    values:
+      0: No procede
+      1: Asalariado/a por cuenta ajena
+      2: Empresario/a o profesional con asalariados/as
+      3: Profesional o trabajador/a autónomo/a (sin asalariados/as)
+      4: Ayuda familiar (sin remuneración reglamentada en la empresa o negocio de un/a familiar)
+      5: Miembro de una cooperativa
+      6: Otra situación
+      9: N.C.
+    declared_missing:
+    - 0
+  social_class:
+    variable: CLASESUB
+    cis_label: Identificación subjetiva de clase
+    question: Recoded by CIS from C10 (CLASESOCIAL).
+    use: L2 subjective social class, 8 categories
+    values:
+      1: Clase alta y media alta
+      2: Clase media-media
+      3: Clase media-baja
+      4: Clase trabajadora/obrera/proletariado
+      5: Clase baja/pobre
+      6: Otras
+      8: N.S.
+      9: N.C.
+    notes:
+    - 'Detailed alternative: CLASESOCIAL (C10, spontaneous answer, 16 codes).'
+    - 'DECIDED (2026-12-06): use CLASESUB.'
+    flags:
+    - Subjective self-placement only. There is no objective (occupation-based) social class variable in 3584.
+  income:
+    variable: INGRESHOG
+    cis_label: Nivel de ingresos netos del hogar
+    question: C9. Pensando en los ingresos netos (después de deducciones) que por todos los conceptos entran en
+      su hogar cada mes, incluyendo los suyos, ¿en cuál de los siguientes tramos ... situaría su hogar?
+    use: L2 household net monthly income (6 bands + N.S./N.C.)
+    values:
+      1: Más de 5.000 €
+      2: De 3.901 a 5.000 €
+      3: De 2.701 a 3.900 €
+      4: De 1.801 a 2.700 €
+      5: De 1.100 a 1.800 €
+      6: Menos de 1.100 €
+      8: N.S.
+      9: N.C.
+    notes:
+    - Code 1 is the HIGHEST band (reverse order).
+  religion:
+    variable: RELIGION
+    cis_label: Religiosidad de la persona entrevistada
+    question: 'C6. ¿Cómo se define Ud. en materia religiosa: católico/a practicante, católico/a no practicante,
+      creyente de otra religión, agnóstico/a, indiferente o no creyente, o ateo/a?'
+    use: L2 religion and practice combined
+    values:
+      1: Católico/a practicante
+      2: Católico/a no practicante
+      3: Creyente de otra religión
+      4: Agnóstico/a
+      5: Indiferente, no creyente
+      6: Ateo/a
+      9: N.C.
+    flags:
+    - 'MISSING: no separate question on how often they attend religious services. Practice is only the practicante
+      / no practicante split inside codes 1–2.'
+    - 'DECIDED (2026-12-06): RELIGION alone (its practising / non-practising split is the only practice measure).
+      Es3584creencias_A.pdf (CIS ''Tabulación por variables de creencias'': tables by left-right scale and by RELIGION)
+      was checked on 2026-12-06. It is a cross-tabulation of the same 3584 questions, so it adds no new questions.'
+  marital_status:
+    variable: ECIVIL
+    cis_label: Estado civil de la persona entrevistada
+    question: C7. ¿Cuál es su estado civil?
+    use: L2 (optional extra) marital status
+    values:
+      1: Casado/a
+      2: Soltero/a
+      3: Viudo/a
+      4: Separado/a
+      5: Divorciado/a
+      9: N.C.
+L3_attitudes:
+  left_right:
+    variable: ESCIDEOL
+    cis_label: Escala de autoubicación ideológica (1-10)
+    question: C3. ... escala que va del 1 al 10, en la que 1 significa 'lo más a la izquierda' y 10 'lo más a la
+      derecha', ¿en qué casilla se colocaría Ud.?
+    use: L3 left–right self-placement 1–10
+    values:
+      1: 1 Izquierda
+      10: 10 Derecha
+      98: N.S.
+      99: N.C.
+    notes:
+    - Only endpoints are labelled; 2–9 are plain numbers. 98 N.S. / 99 N.C. must be excluded from means.
+  leader_ratings:
+    question: P10a. ¿qué valoración le merece cada uno/a de ellos/as? Puntúelos/as de 1 a 10 ... (solo los que conoce,
+      P10)
+    scale: 1 '1 Muy mal' … 10 '10 Muy bien'; 98 N.S.; 99 N.C.; 0 No procede (does not know the leader); declared
+      missing = 0
+    items:
+      LIDERESVALORA_1: Pedro Sánchez
+      LIDERESVALORA_2: Alberto Núñez Feijóo
+      LIDERESVALORA_3: Santiago Abascal
+      LIDERESVALORA_4: Ada Colau
+      LIDERESVALORA_5: Emilio Delgado
+      LIDERESVALORA_6: Gabriel Rufián
+      LIDERESVALORA_7: Irene Montero
+    awareness_items:
+      LIDERESCONOCE_1: Pedro Sánchez
+      LIDERESCONOCE_2: Alberto Núñez Feijóo
+      LIDERESCONOCE_3: Santiago Abascal
+      LIDERESCONOCE_4: Ada Colau
+      LIDERESCONOCE_5: Emilio Delgado
+      LIDERESCONOCE_6: Gabriel Rufián
+      LIDERESCONOCE_7: Irene Montero
+    flags:
+    - Option B (only the 13,139 asked about Colau, reweighted) can be run later as a robustness check.
+    selected_items:
+      LIDERESVALORA_1: Pedro Sánchez
+      LIDERESVALORA_2: Alberto Núñez Feijóo
+      LIDERESVALORA_3: Santiago Abascal
+      LIDERESVALORA_4: Ada Colau
+    decision: 'DECIDED (2026-12-06): 4 main leaders (LIDERESVALORA_1..4: Sánchez, Feijóo, Abascal, Colau), option
+      A. All 45,074 respondents are kept. Colau''s rating is ''not asked'' for those interviewed before 21 Oct and
+      is left out of their persona. Nothing is imputed.'
+    colau_evidence:
+      asked: 'Only respondents interviewed 21-30 Oct: 13,139 of 45,074 (29.2% weighted); 93% of them know her; 12,095
+        valid ratings.'
+      vote_intention_asked_vs_all: Very close (PSOE 29.5 vs 28.7, PP 16.8 vs 17.2, VOX 15.3 vs 15.0, No sabe 15.6
+        vs 15.8).
+      composition_asked_vs_all: 'Not balanced: women 55.1% vs 51.7%; Madrid -3.2 pts, Andalucía +1.8 pts (weighted).
+        The late subsample would need its own reweighting.'
+    options:
+      A_keep_all_mark_not_asked: RECOMMENDED. Keep all 45,074 respondents; Colau rating is 'not asked' for those
+        interviewed before 21 Oct and simply omitted from their persona. Nothing is invented.
+      B_restrict_to_late_subsample: Use only the 13,139 asked about Colau. All 4 ratings for everyone, but a smaller
+        sample that must be reweighted (sex, region); good as a sensitivity check.
+      C_impute: 'Predict Colau''s rating for the rest from vote, ideology, etc. NOT recommended: it puts made-up
+        attitudes into the personas we then validate.'
+  main_problems:
+    variable: null
+    flags:
+    - 'MISSING: study 3584 does not ask ''main problems of Spain'' (that question is in the monthly barómetros,
+      e.g. 3587). Closest available: PARTIDOCAPAZR (P9, party most capable to face Spain''s problems) and RAZON1/RAZON2
+      (P8, reasons for vote).'
+    - 'DECIDED (2026-12-06): left out. Not asked in 3584. Es3584creencias_A.pdf (CIS ''Tabulación por variables
+      de creencias'': tables by left-right scale and by RELIGION) was checked on 2026-12-06. It is a cross-tabulation
+      of the same 3584 questions, so it adds no new questions. Getting it would need another study (e.g. a barómetro),
+      which cannot be linked to these respondents.'
+  other_available:
+    CERCANIAR: C2 party closest to own ideas (recoded, 56 codes)
+    PREFPTER: P11 preferred prime minister (recoded)
+    PARTIDOCAPAZR: P9 party most capable to face Spain's problems (recoded)
+    PARTIDOGANAR / PARTIDOGUSTARR: P12 expected winner / P13 preferred winner
+    FIDELID: P7 vote loyalty
+    SISTEMAGO: C4 support for democracy
+    MEDIO_1, MEDIO_2, REDES: P1 / P1a information sources
+L4_recalled_vote_2023:
+  recalled_vote:
+    variable: RECUERDO
+    cis_label: Participación + Recuerdo de voto en las elecciones generales de julio de 2023 [recodificada]
+    question: C1. ¿... en las últimas elecciones generales celebradas el 23 de julio de 2023 Ud....? + C1a. ¿Y podría
+      decirme a qué partido o coalición votó?
+    use: L4 turnout + recalled vote in the 23J-2023 general election, everyone (recommended)
+    values:
+      1: PSOE
+      2: PP
+      3: VOX
+      6: PACMA
+      21: Sumar
+      503: CCa
+      901: ERC
+      902: Junts
+      1201: BNG
+      1501: UPN
+      1601: EAJ-PNV
+      1602: EH Bildu
+      8995: Otro partido
+      8996: En blanco
+      9977: Nulo
+      9995: No tenía edad
+      9996: No tenía derecho a voto
+      9997: No votó
+      9998: No recuerda
+      9999: N.C.
+    notes:
+    - Combines PARTICIPACIONG (C1) and RECUVOTOGR (C1a, voters only, 0 = No procede). Raw C1a is RECUVOTOG.
+weight:
+  variable: PESO
+  cis_label: Ponderación muestra total con ajuste por Estudios
+  use: National weight. Apply to every national estimate (non-proportional allocation by province). Sums to N =
+    45,074.
+  alternatives:
+    PESOCCAA: Ponderación autonómica con ajuste por Estudios (use for regional estimates)
+    PESOPROV: Ponderación provincial con ajuste por Estudios (use for provincial estimates)
+  notes:
+  - 'Ficha técnica: post-stratification on sex, age, NUTS-III region, education (CNED-A) and municipality size.'
+segments:
+  age_group:
+    source: EDADEXACTA
+    derived_variable: EDADGRUPO
+    bins:
+    - 18-24
+    - 25-34
+    - 35-44
+    - 45-54
+    - 55-64
+    - 65-74
+    - 75+
+    cut_edges_right_inclusive:
+    - 17
+    - 24
+    - 34
+    - 44
+    - 54
+    - 64
+    - 74
+    - 200
+    notes:
+    - 'DECIDED (2026-12-06): CIS''s own 7 groups, as in the tabulation Es3584sd_A.pdf, so results are directly comparable.'
+    check: 'Weighted % match the PDF exactly: 18-24 8.7, 25-34 11.8, 35-44 15.1, 45-54 19.7, 55-64 17.9, 65-74 13.3,
+      75+ 13.5'
+  sex:
+    source: SEXO
+  occupation:
+    source: CNO11R
+    derived_variable: OCUPACIONGRUPO
+    groups:
+      OCUP_ALTA:
+        label: Directivos/as, profesionales y técnicos/as
+        CNO11R_codes:
+        - 1
+        - 2
+        - 3
+        n: 16689
+        weighted_pct: 25.7
+      OCUP_MEDIA:
+        label: Administrativos/as, servicios, militares/policía y otras ocupaciones
+        CNO11R_codes:
+        - 4
+        - 5
+        - 10
+        - 11
+        n: 6955
+        weighted_pct: 15.6
+      OCUP_MANUAL:
+        label: Trabajadores/as agrarios/as, manuales y ocupaciones elementales
+        CNO11R_codes:
+        - 6
+        - 7
+        - 8
+        - 9
+        n: 4625
+        weighted_pct: 13.1
+      PARADO:
+        label: Parados/as
+        CNO11R_codes:
+        - 16
+        n: 3044
+        weighted_pct: 8.1
+      JUBILADO:
+        label: Jubilados/as y pensionistas
+        CNO11R_codes:
+        - 12
+        n: 9373
+        weighted_pct: 23.0
+      ESTUDIANTE:
+        label: Estudiantes
+        CNO11R_codes:
+        - 13
+        n: 1553
+        weighted_pct: 4.7
+      INACTIVO_OTRO:
+        label: Trabajo doméstico no remunerado y otra situación inactiva
+        CNO11R_codes:
+        - 14
+        - 15
+        n: 2656
+        weighted_pct: 9.5
+      NC:
+        label: N.C. (treat as missing)
+        CNO11R_codes:
+        - 99
+        n: 179
+        weighted_pct: 0.4
+    notes:
+    - 'DECIDED (2026-12-06): the 8 groups below, following CNO-11 major groups (skill level) for workers and CNO11R''s
+      inactivity codes for the rest.'
+    - Every group has >= 1,500 respondents except NC (179).
+global_flags:
+- 'Fieldwork: 7–30 Oct 2026 (ficha técnica), about 1–7 weeks before the 29 Nov election. Late-campaign shifts are
+  not captured.'
+- 'Mode: telephone (CATI): 14.6% landlines, 85.4% mobiles.'
+- 'Universe: Spanish citizens 18+ with the right to vote who live in Spain. CERA voters abroad are excluded, but
+  they are included in the official Interior results.'
+- Party codes differ between variables (e.g. Frente Amplio = 30, Sumar = 21 in 2023 recall). Mapping CIS codes to
+  the parties in the official results needs its own table.
+- In SIMPATIAR, LIDERESVALORA_*, NIVELESTENTREV, RELALAB, CNO11 and RECUVOTOGR, code 0 = 'No procede' (filtered
+  out). It is kept as 0 in cis_3584.parquet, so don't average it.
+- Es3584sd_A.pdf and Es3584creencias_A.pdf (CIS published cross-tabs) are reproduced by our weighted microdata to
+  within 0.1 point (rounding). They are used as checks, not as data.
+review_log:
+- date: '2026-12-06'
+  item: Target
+  decision: 'INTENCIONGR grouped into 4 blocs (BLOQUE): IZQUIERDA, CENTRO_IZQUIERDA, CENTRO_DERECHA, DERECHA'
+  state: done
+- date: '2026-12-06'
+  item: Age groups
+  decision: CIS 7 groups
+  state: done
+- date: '2026-12-06'
+  item: Education
+  decision: ESTUDIOS
+  state: done
+- date: '2026-12-06'
+  item: Social class
+  decision: CLASESUB
+  state: done
+- date: '2026-12-06'
+  item: Occupation segments
+  decision: 8 groups from CNO11R
+  state: done
+- date: '2026-12-06'
+  item: Leader ratings
+  decision: Sánchez, Feijóo, Abascal, Colau; option A (keep all, Colau 'not asked' before 21 Oct)
+  state: done
+- date: '2026-12-06'
+  item: Main problems / religious practice
+  decision: Not in 3584 (creencias PDF checked). Main problems left out; RELIGION used alone
+  state: done
+- date: '2026-12-06'
+  item: Approval
+  decision: Approved by the project owner
+  state: done
