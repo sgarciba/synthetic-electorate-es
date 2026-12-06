@@ -1,0 +1,2 @@
+# Stage 3b: which variables go into each persona layer and the Spanish sentence for each (src/personas/layers.py).
+# Layers are cumulative: L1 demographics, L2 social position, L3 attitudes, L4 recalled 2023 vote.
