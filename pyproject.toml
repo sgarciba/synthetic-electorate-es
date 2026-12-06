@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "synthetic-electorate-es"
+version = "0.1.0"
+description = "LLM personas built from CIS survey microdata, validated against the 29 November 2026 Spanish general election."
+readme = "README.md"
+requires-python = ">=3.11"
+# Ranges here; exact versions used for results are pinned in requirements.txt.
+dependencies = [
+    "pandas>=2.1",
+    "numpy>=1.26",
+    "pyreadstat>=1.2.7",
+    "pyarrow>=15",
+    "PyYAML>=6",
+    "pypdf>=4",
+]
+
+[project.optional-dependencies]
+notebook = ["ipykernel>=6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/synthetic_electorate"]

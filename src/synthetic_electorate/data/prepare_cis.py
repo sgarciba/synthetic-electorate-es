@@ -1,5 +1,5 @@
 """
-src/data/prepare_cis.py
+src/synthetic_electorate/data/prepare_cis.py
 
 Read a CIS microdata study and save an analysis-ready copy to data/interim/:
 
@@ -18,9 +18,9 @@ the ASCII data DAxxxx is read using the SPSS syntax ESxxxx (fixed-width column
 positions, variable labels, value labels, missing values). --ascii forces that path.
 
 Usage:
-    python -m src.data.prepare_cis --src data/raw/MD3584
+    python -m synthetic_electorate.data.prepare_cis --src data/raw/MD3584
 
-Requires: pip install -r requirements.txt
+Requires: pip install -r requirements.txt && pip install -e .
 """
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ from pathlib import Path
 import pandas as pd
 import pyreadstat
 
-RAW = Path("data/raw")
-INTERIM = Path("data/interim")
+from synthetic_electorate.paths import INTERIM, RAW  # absolute, work from any folder
+
 DEFAULT_WEIGHT = "PESO"
 # UTF-8 first; CIS syntax files declare windows-1252 (a superset of Latin-1 for
 # printable chars); plain Latin-1 last because it never fails to decode.
