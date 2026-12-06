@@ -1,0 +1,8 @@
+# Python 3.11+  —  setup:
+#   python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+pandas==3.1.2
+numpy==2.4.6
+pyreadstat==1.3.8   # read SPSS .sav with value labels
+pyarrow==26.0.1     # parquet I/O
+PyYAML==6.0.4       # configs/*.yaml
+pypdf==7.2.0        # read CIS questionnaire / codebook PDFs

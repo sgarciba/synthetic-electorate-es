@@ -1,0 +1,12 @@
+# Data: raw microdata is licensed by CIS; interim/processed outputs are regenerable
+/data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
