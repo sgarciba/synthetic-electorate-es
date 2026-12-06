@@ -641,7 +641,7 @@ weight:
 segments:
   age_group:
     source: EDADEXACTA
-    derived_variable: EDAD_GRUPO
+    derived_variable: EDADGRUPO
     bins:
     - 18-24
     - 25-34
@@ -667,7 +667,7 @@ segments:
     source: SEXO
   occupation:
     source: CNO11R
-    derived_variable: OCUPACION_GRUPO
+    derived_variable: OCUPACIONGRUPO
     groups:
       OCUP_ALTA:
         label: Directivos/as, profesionales y técnicos/as
