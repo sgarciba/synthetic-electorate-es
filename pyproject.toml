@@ -16,6 +16,8 @@ dependencies = [
     "pyarrow>=15",
     "PyYAML>=6",
     "pypdf>=4",
+    "matplotlib>=3.8",
+    "scikit-learn>=1.4",
 ]
 
 [project.optional-dependencies]
