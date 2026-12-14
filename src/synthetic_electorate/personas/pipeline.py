@@ -5,10 +5,16 @@ Reads:  data/processed/persona_sample.parquet, configs/persona_dic_sentences.jso
 Writes: data/processed/personas_summary.json  ({REGISTRO_ID: {"L1": ..., "L2": ..., "L3": ...}})
 """
 
-import numpy as np
-import pandas as pd
 import json
-from synthetic_electorate.paths import PROCESSED, CONFIGS
+
+import pandas as pd
+from dotenv import load_dotenv
+from openai import OpenAI
+
+from synthetic_electorate.paths import CONFIGS, PROCESSED, ROOT
+
+load_dotenv(ROOT / ".env")   # puts OPENAI_API_KEY from .env into the environment
+client = OpenAI()            # reads OPENAI_API_KEY from the environment
 
 
 LAYERS = { # cumulative: L2 = L1 + L2 columns, etc.
@@ -22,6 +28,7 @@ LAYERS = { # cumulative: L2 = L1 + L2 columns, etc.
            "LIDERESCONOCE_1", "LIDERESCONOCE_2", "LIDERESCONOCE_3", "LIDERESCONOCE_4", "RECUERDO"],
 }
 
+ENRICH_COLUMNS = ["GUSTOS", "ANTIPATIAS", "AFICIONES", "PERSONALIDAD"]
 
 with open(CONFIGS / "persona_dic_sentences.json", encoding="utf-8") as f:
     sentences = json.load(f)
@@ -34,10 +41,14 @@ def persona_summary(row, sentences=sentences):
     for col, entry in sentences.items():
         if col not in row.index:                 # skips "_about" (and any column not in the data)
             continue
-        value = entry.get("values", {}).get(row[col], row[col])
+        value = row[col]
+        if "values" in entry:                    # only mapped columns (lists can't be looked up)
+            value = entry["values"].get(value, value)
 
         if isinstance(value, dict):         
             value = value[row["SEXO"]]
+        if isinstance(value, list):              # ["a", "b", "c"] -> "a, b y c"
+            value = value[0] if len(value) == 1 else ", ".join(value[:-1]) + " y " + value[-1]
         if pd.isna(value):   
             continue
         if isinstance(value, float):  
@@ -47,7 +58,39 @@ def persona_summary(row, sentences=sentences):
 
     summary = summary.strip()                    
     return summary
-        
+
+
+def enrichment(summary, max_values=3, model="gpt-4o", temperature=1):
+    """include a list of new attributes invented by an LLM"""
+    
+    prompt = f"""
+    Eres un asistente que completa perfiles de personas para un estudio sociológico. Te doy la descripción
+    de una persona real, basada en una encuesta. Añade detalles de su vida cotidiana que sean
+    coherentes con esa descripción.
+
+    Descripción:
+    {summary}
+
+    Devuelve SOLO un JSON con estos cuatro campos, en español. Cada campo es una lista de
+    {max_values} elementos cortos, en minúsculas y sin punto final:
+    - "GUSTOS": cosas que le gustan (comida, música, lugares, etc.), no actividades.
+    Ejemplo: ["la paella", "el flamenco", "los paseos por la playa"]
+    - "ANTIPATIAS": cosas que no soporta. Ejemplo: ["el tráfico", "las colas", "los videojuegos"]
+    - "AFICIONES": actividades de su tiempo libre. Ejemplo: ["el pádel", "la jardinería", "leer"]
+    - "PERSONALIDAD": adjetivos en femenino, para completar "Eres una persona ...".
+    Ejemplo: ["tranquila", "desconfiada", "trabajadora"]
+
+    No incluyas nada sobre política, partidos, ideología ni voto.
+    """
+    
+    response = client.chat.completions.create(
+    model=model,
+    messages=[{"role": "user", "content": prompt}],
+    temperature=temperature,
+    response_format={"type": "json_object"},   # the answer is always valid JSON
+    )
+    
+    return json.loads(response.choices[0].message.content)
 
 
 def main():
@@ -57,7 +100,12 @@ def main():
     for layer, columns in LAYERS.items():
         df[layer] = df[columns].apply(persona_summary, axis=1)
     
-    summary_df = df[list(LAYERS.keys())].copy()
+    answers = df["L3"].apply(enrichment, max_values=3)
+    new_cols = pd.DataFrame(answers.tolist(), index=answers.index)
+    df = df.join(new_cols)
+    df["L4"] = df[LAYERS["L3"] + ENRICH_COLUMNS].apply(persona_summary, axis=1)
+    
+    summary_df = df[list(LAYERS.keys()) + ["L4"] + ENRICH_COLUMNS].copy()
     summary_df.to_json(PROCESSED / "personas_summary.json", orient="index", force_ascii=False)
     
 if __name__ == "__main__":

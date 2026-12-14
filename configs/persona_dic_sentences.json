@@ -206,5 +206,18 @@
       "No tenía edad": "aún no tenías edad para votar",
       "No tenía derecho a voto": "no tenías derecho a voto"
     }
+  },
+
+  "GUSTOS": {
+    "template": "Te gusta {value}."
+  },
+  "ANTIPATIAS": {
+    "template": "No soportas {value}."
+  },
+  "AFICIONES": {
+    "template": "En tu tiempo libre te dedicas a {value}."
+  },
+  "PERSONALIDAD": {
+    "template": "Eres una persona {value}."
   }
 }

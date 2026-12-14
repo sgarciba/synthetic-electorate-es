@@ -11,3 +11,5 @@ pypdf==7.2.0        # read CIS questionnaire / codebook PDFs
 matplotlib==3.11.2   # EDA figures
 scikit-learn==1.9.1  # EDA: per-layer baseline model
 ipykernel==7.4.0     # run notebooks / VS Code Jupyter with this .venv
+openai==3.69.0       # LLM calls (enrichment, vote generation)
+python-dotenv==1.2.4 # reads OPENAI_API_KEY from .env

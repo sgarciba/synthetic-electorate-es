@@ -18,6 +18,8 @@ dependencies = [
     "pypdf>=4",
     "matplotlib>=3.8",
     "scikit-learn>=1.4",
+    "openai>=1.0",
+    "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
