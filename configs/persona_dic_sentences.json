@@ -1,0 +1,210 @@
+{
+  "_about": [
+    "One entry per column. 'template' is the sentence; {value} is replaced by the respondent's answer.",
+    "'values' (optional) maps each answer label to the text that goes into {value}.",
+    "A text can be one string, or {\"Hombre\": ..., \"Mujer\": ...} when it must agree with SEXO.",
+    "null, or a missing answer (NaN), means: write no sentence for this column."
+  ],
+
+  "SEXO": {
+    "template": "Eres {value}.",
+    "values": {"Hombre": "un hombre", "Mujer": "una mujer"}
+  },
+  "EDADEXACTA": {
+    "template": "Tienes {value} años."
+  },
+  "CCAA": {
+    "template": "Vives en {value}.",
+    "values": {
+      "Andalucía": "Andalucía",
+      "Aragón": "Aragón",
+      "Asturias (Principado de)": "el Principado de Asturias",
+      "Balears (Illes)": "las Illes Balears",
+      "Canarias": "Canarias",
+      "Cantabria": "Cantabria",
+      "Castilla y León": "Castilla y León",
+      "Castilla-La Mancha": "Castilla-La Mancha",
+      "Cataluña": "Cataluña",
+      "Comunitat Valenciana": "la Comunitat Valenciana",
+      "Extremadura": "Extremadura",
+      "Galicia": "Galicia",
+      "Madrid (Comunidad de)": "la Comunidad de Madrid",
+      "Murcia (Región de)": "la Región de Murcia",
+      "Navarra (Comunidad Foral de)": "la Comunidad Foral de Navarra",
+      "País Vasco": "el País Vasco",
+      "Rioja (La)": "La Rioja",
+      "Ceuta (Ciudad Autónoma de)": "Ceuta",
+      "Melilla (Ciudad Autónoma de)": "Melilla"
+    }
+  },
+  "TAMUNI": {
+    "template": "Vives en un municipio de {value}.",
+    "values": {
+      "Menos o igual a 2.000 habitantes": "2.000 habitantes o menos",
+      "2.001 a 10.000 habitantes": "entre 2.001 y 10.000 habitantes",
+      "10.001 a 50.000 habitantes": "entre 10.001 y 50.000 habitantes",
+      "50.001 a 100.000 habitantes": "entre 50.001 y 100.000 habitantes",
+      "100.001 a 400.000 habitantes": "entre 100.001 y 400.000 habitantes",
+      "400.001 a 1.000.000 habitantes": "entre 400.001 y 1.000.000 de habitantes",
+      "Más de 1.000.000 habitantes": "más de 1.000.000 de habitantes"
+    }
+  },
+  "ESTUDIOS": {
+    "template": "{value}",
+    "values": {
+      "Sin estudios": "No tienes estudios.",
+      "Primaria": "Tienes estudios primarios.",
+      "Secundaria 1ª etapa": "Tienes estudios de secundaria obligatoria (ESO o equivalente).",
+      "Secundaria 2ª etapa": "Tienes estudios de bachillerato.",
+      "F.P.": "Tienes estudios de Formación Profesional.",
+      "Superiores": "Tienes estudios superiores.",
+      "Otros": null
+    }
+  },
+
+  "SITLAB": {
+    "template": "{value}",
+    "values": {
+      "Trabaja": "Trabajas.",
+      "Jubilado/a o pensionista (anteriormente ha trabajado)": {"Hombre": "Estás jubilado.", "Mujer": "Estás jubilada."},
+      "Pensionista (anteriormente no ha trabajado)": "Eres pensionista y no has trabajado antes.",
+      "En paro y ha trabajado antes": "Estás en paro y has trabajado antes.",
+      "En paro y busca su primer empleo": "Estás en paro y buscas tu primer empleo.",
+      "Estudiante": "Eres estudiante.",
+      "Trabajo doméstico no remunerado": "Te dedicas al trabajo doméstico no remunerado.",
+      "Otra situación": null
+    }
+  },
+  "CNO11R": {
+    "template": "{value}",
+    "values": {
+      "Directores/as y gerentes": {"Hombre": "Trabajas como director o gerente.", "Mujer": "Trabajas como directora o gerente."},
+      "Profesionales, científicos/as e intelectuales": {"Hombre": "Trabajas como profesional, científico o intelectual.", "Mujer": "Trabajas como profesional, científica o intelectual."},
+      "Técnicos/as y profesionales de nivel medio": {"Hombre": "Trabajas como técnico o profesional de nivel medio.", "Mujer": "Trabajas como técnica o profesional de nivel medio."},
+      "Personal de apoyo administrativo": "Trabajas como personal de apoyo administrativo.",
+      "Trabajadores/as de los servicios y vendedores/as de comercios y mercados": {"Hombre": "Trabajas en el sector servicios o como vendedor en comercios o mercados.", "Mujer": "Trabajas en el sector servicios o como vendedora en comercios o mercados."},
+      "Agricultores/as y trabajadores/as agropecuarios/as, forestales y pesqueros/as": {"Hombre": "Trabajas como agricultor o trabajador agropecuario, forestal o pesquero.", "Mujer": "Trabajas como agricultora o trabajadora agropecuaria, forestal o pesquera."},
+      "Oficiales/as, operarios/as y artesanos/as": {"Hombre": "Trabajas como oficial, operario o artesano.", "Mujer": "Trabajas como oficial, operaria o artesana."},
+      "Operadores/as de instalaciones y máquinas y ensambladores/as": {"Hombre": "Trabajas como operador de instalaciones y máquinas o ensamblador.", "Mujer": "Trabajas como operadora de instalaciones y máquinas o ensambladora."},
+      "Ocupaciones elementales": "Trabajas en una ocupación elemental, de baja cualificación.",
+      "Ocupaciones militares y cuerpos policiales": "Trabajas en el ejército o en un cuerpo policial.",
+      "Otra ocupación": null,
+      "Jubilado o pensionista (anteriormente ha trabajado)": null,
+      "Parados/as": null,
+      "Estudiante": null,
+      "Trabajo doméstico no remunerado": null,
+      "Otra situación inactiva": null
+    }
+  },
+  "RELALAB": {
+    "template": "{value}",
+    "values": {
+      "Asalariado/a por cuenta ajena": {"Hombre": "Trabajas por cuenta ajena, como asalariado.", "Mujer": "Trabajas por cuenta ajena, como asalariada."},
+      "Profesional o trabajador/a autónomo/a (sin asalariados/as)": {"Hombre": "Eres autónomo, sin empleados a tu cargo.", "Mujer": "Eres autónoma, sin empleados a tu cargo."},
+      "Empresario/a o profesional con asalariados/as": {"Hombre": "Eres empresario o profesional con empleados a tu cargo.", "Mujer": "Eres empresaria o profesional con empleados a tu cargo."},
+      "Miembro de una cooperativa": "Eres miembro de una cooperativa.",
+      "Ayuda familiar (sin remuneración reglamentada en la empresa o negocio de un/a familiar)": "Ayudas en el negocio de un familiar, sin un sueldo establecido.",
+      "Otra situación": null
+    }
+  },
+  "CLASESUB": {
+    "template": "Te consideras de clase {value}.",
+    "values": {
+      "Clase alta y media alta": "alta o media-alta",
+      "Clase media-media": "media",
+      "Clase media-baja": "media-baja",
+      "Clase trabajadora/obrera/proletariado": "trabajadora",
+      "Clase baja/pobre": "baja",
+      "Otras": null
+    }
+  },
+  "INGRESHOG": {
+    "template": "En tu hogar entran {value} netos al mes.",
+    "values": {
+      "Menos de 1.100 €": "menos de 1.100 €",
+      "De 1.100 a 1.800 €": "entre 1.100 y 1.800 €",
+      "De 1.801 a 2.700 €": "entre 1.801 y 2.700 €",
+      "De 2.701 a 3.900 €": "entre 2.701 y 3.900 €",
+      "De 3.901 a 5.000 €": "entre 3.901 y 5.000 €",
+      "Más de 5.000 €": "más de 5.000 €"
+    }
+  },
+  "RELIGION": {
+    "template": "{value}",
+    "values": {
+      "Católico/a practicante": {"Hombre": "Eres católico practicante.", "Mujer": "Eres católica practicante."},
+      "Católico/a no practicante": {"Hombre": "Eres católico no practicante.", "Mujer": "Eres católica no practicante."},
+      "Creyente de otra religión": "Eres creyente de una religión distinta de la católica.",
+      "Agnóstico/a": {"Hombre": "Eres agnóstico.", "Mujer": "Eres agnóstica."},
+      "Indiferente, no creyente": "La religión te es indiferente; no eres creyente.",
+      "Ateo/a": {"Hombre": "Eres ateo.", "Mujer": "Eres atea."}
+    }
+  },
+  "ECIVIL": {
+    "template": "{value}",
+    "values": {
+      "Soltero/a": {"Hombre": "Estás soltero.", "Mujer": "Estás soltera."},
+      "Casado/a": {"Hombre": "Estás casado.", "Mujer": "Estás casada."},
+      "Separado/a": {"Hombre": "Estás separado.", "Mujer": "Estás separada."},
+      "Divorciado/a": {"Hombre": "Estás divorciado.", "Mujer": "Estás divorciada."},
+      "Viudo/a": {"Hombre": "Eres viudo.", "Mujer": "Eres viuda."}
+    }
+  },
+
+  "ESCIDEOL": {
+    "template": "En una escala de 1 a 10, donde 1 significa lo más a la izquierda y 10 lo más a la derecha, te sitúas en el {value}."
+  },
+  "LIDERESVALORA_1": {
+    "template": "Valoras a Pedro Sánchez con un {value} sobre 10."
+  },
+  "LIDERESVALORA_2": {
+    "template": "Valoras a Alberto Núñez Feijóo con un {value} sobre 10."
+  },
+  "LIDERESVALORA_3": {
+    "template": "Valoras a Santiago Abascal con un {value} sobre 10."
+  },
+  "LIDERESVALORA_4": {
+    "template": "Valoras a Ada Colau con un {value} sobre 10."
+  },
+  "LIDERESCONOCE_1": {
+    "template": "{value}",
+    "values": {"Conoce": null, "No conoce": "No conoces a Pedro Sánchez."}
+  },
+  "LIDERESCONOCE_2": {
+    "template": "{value}",
+    "values": {"Conoce": null, "No conoce": "No conoces a Alberto Núñez Feijóo."}
+  },
+  "LIDERESCONOCE_3": {
+    "template": "{value}",
+    "values": {"Conoce": null, "No conoce": "No conoces a Santiago Abascal."}
+  },
+  "LIDERESCONOCE_4": {
+    "template": "{value}",
+    "values": {"Conoce": null, "No conoce": "No conoces a Ada Colau."}
+  },
+
+  "RECUERDO": {
+    "template": "En las elecciones generales de julio de 2023, {value}.",
+    "values": {
+      "PSOE": "votaste al PSOE",
+      "PP": "votaste al PP",
+      "VOX": "votaste a VOX",
+      "Sumar": "votaste a Sumar",
+      "ERC": "votaste a ERC",
+      "Junts": "votaste a Junts",
+      "EH Bildu": "votaste a EH Bildu",
+      "EAJ-PNV": "votaste al PNV",
+      "BNG": "votaste al BNG",
+      "CCa": "votaste a Coalición Canaria",
+      "UPN": "votaste a UPN",
+      "PACMA": "votaste a PACMA",
+      "Otro partido": "votaste a otro partido",
+      "En blanco": "votaste en blanco",
+      "Nulo": "votaste nulo",
+      "No votó": "no votaste",
+      "No recuerda": "no recuerdas a quién votaste",
+      "No tenía edad": "aún no tenías edad para votar",
+      "No tenía derecho a voto": "no tenías derecho a voto"
+    }
+  }
+}
