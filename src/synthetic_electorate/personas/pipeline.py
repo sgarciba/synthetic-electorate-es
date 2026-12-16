@@ -105,7 +105,7 @@ def main():
     df = df.join(new_cols)
     df["L4"] = df[LAYERS["L3"] + ENRICH_COLUMNS].apply(persona_summary, axis=1)
     
-    summary_df = df[list(LAYERS.keys()) + ["L4"] + ENRICH_COLUMNS].copy()
+    summary_df = df[list(LAYERS.keys()) + ["L4"]].copy()
     summary_df.to_json(PROCESSED / "personas_summary.json", orient="index", force_ascii=False)
     
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ It's the first stage of a larger project. Later stages use the validated persona
 ## Research questions
 
 1. **Fidelity:** how closely does the synthetic vote distribution match the real one, nationally and within each segment?
-2. **Information:** how much does fidelity improve as we give each persona more information about the person (demographics → social position → attitudes → past vote)?
+2. **Information:** how much does fidelity improve as we give each persona more information about the person (demographics → social position → attitudes and past vote → LLM-invented details)?
 3. **Gaps between groups:** does the LLM reproduce the real gaps between groups (men vs women, young vs old, workers vs professionals), or exaggerate them (stereotyping)?
 
 ---
@@ -39,22 +39,25 @@ Each respondent becomes a second-person persona prompt (*"You are a 34-year-old 
 | **L1** | Demographics | sex, age, region, municipality size, education |
 | **L2** | Social position | employment status, occupation, social class, household income, religion, marital status |
 | **L3** | Attitudes and political history | left–right self-placement (1–10), ratings of 4 party leaders, recalled vote in 2023 |
-| **L4** | Enrichment (LLM-generated) | L3 plus details not in the survey (e.g. name, hobbies, personality); to be defined |
+| **L4** | Enrichment (LLM-generated) | likes, dislikes, hobbies, personality (3 items each) |
 
 Rules:
 - The **target (29N vote intention) is never in the prompt**.
 - **No invented fields in L1–L3**: only real survey answers. Invented details (as in Törnberg et al., 2023) are tested separately in L4, to see whether they add stereotypes.
+- **How L4 is made:** `gpt-4o` (temperature 1.0) reads the L3 text and returns only the new values as JSON. They are turned into sentences with the same templates as the survey answers. The prompt forbids any mention of politics, parties, ideology or vote.
 - Respondents are split **80/20**: the 20% held out is used for final reporting.
 
 ### 2. Generation
 
-For each persona × layer, ask: *"If the general election were held tomorrow, which party would you vote for?"* with a fixed list of parties plus "would not vote / don't know".
+For each persona × layer, ask: *"En las próximas elecciones generales del 29 de noviembre 2026, ¿a qué partido votaría Ud.?"* The options are the 2026 candidacies in the CIS recode (`INTENCIONGR`), plus other party, blank vote, spoiled vote, would not vote and don't know yet.
 
-One model, zero-shot: `gpt-4o-mini`.
+One model, zero-shot: `gpt-4o-mini`. The persona text is the system message, and the question and options are the user message.
 
-Temperature = 1.0 for the main experiment. It keeps the model's natural spread of answers; lower values push every persona onto its single most likely party. Every other model setting stays at its default.
+Temperature = **0.3**. The persona picks one code from a closed list, so this step needs a consistent choice, not varied text. The trade-off is that low values favour each persona's most likely party, which can narrow the spread of votes (see section 4).
 
-Fixed settings: 5 answers per persona (needed to measure invariance), party order shuffled on every call (avoids position bias), prompts in Spanish (matches the survey wording), max 10 tokens, and one fixed, logged seed.
+Fixed settings: the model returns the numeric code of one option as JSON, which is mapped back to the party name. The party order is shuffled on every call with a fixed seed (reduces position bias), and prompts are in Spanish (matches the survey wording).
+
+*Planned:* 5 answers per persona, needed to measure invariance. The pilot below uses 1.
 
 ### 3. Validation at three levels
 
@@ -76,22 +79,44 @@ Metric definitions:
 
 ### 4. Sensitivity check: temperature
 
-The main experiment varies the layers, not the temperature. As a robustness check, the best-performing layer (expected: L3) is re-run at **T = 0.3 and T = 0.7**. One figure shows the expected trade-off: lower temperature tends to raise individual accuracy (macro-F1) but squashes the spread within groups, which worsens distribution fidelity (KL) and inflates the gaps between groups.
+The main experiment varies the layers, not the temperature: it runs at T = 0.3. As a robustness check, the best-performing survey layer (L3 in the pilot) will be re-run at **T = 0.7 and T = 1.0**. The expected trade-off is that lower temperature raises individual accuracy (macro-F1) but squashes the spread within groups, which worsens distribution fidelity (KL) and inflates the gaps between groups.
 
 ---
 
-## Results *(placeholder)*
+## Results
 
-| Layer | Cosine (nat.) | KL (nat.) | Mean KL (segments) | Macro-F1 | κ |
-|---|---|---|---|---|---|
-| L1 | – | – | – | – | – |
-| L2 | – | – | – | – | – |
-| L3 | – | – | – | – | – |
-| L4 | – | – | – | – | – |
+### Pilot: individual level (100 personas)
 
-Hypothesis, based on prior work in Germany and the EU: L1 performs poorly and L4 performs well. The interesting finding is **how close L3 gets without recalled vote**.
+One answer per persona and layer, `gpt-4o-mini`, T = 0.3. Compared with each respondent's own stated intention (`INTENCIONGR`), unweighted, train and test respondents together.
 
-**Temperature sensitivity** (best layer):
+| Layer | Accuracy (all 100) | Accuracy (88 decided) | Macro-F1 | κ |
+|---|---|---|---|---|
+| L1 | 32% | 36% | 0.12 | 0.07 |
+| L2 | 31% | 35% | 0.06 | 0.00 |
+| **L3** | **67%** | **76%** | **0.36** | **0.57** |
+| L4 | 66% | 75% | 0.40 | 0.56 |
+| *Baseline: always PSOE* | 37% | 42% | 0.04 | 0.00 |
+| *Baseline: same vote as 2023* | 55% | 63% | 0.28 | 0.46 |
+
+"Decided" excludes the 12 respondents who answered "No sabe todavía".
+
+- **Demographics and social position are not enough.** L1 and L2 score below always answering PSOE. L2 gives PSOE to 80 of 100 personas (real: 37) and VOX to none (real: 17).
+- **L3 makes the difference, and does more than copy the 2023 vote.** It is right for all 55 respondents whose 2023 answer matches their current one, and for 12 of the other 45.
+- **Enrichment shows no measurable gain.** L4 changes 11 votes compared with L3, for a net effect of −1.
+- **Known errors:** L2–L4 never predict an undecided respondent, PSOE is over-predicted in every layer, and only 1 of the 10 former Sumar voters is right in L3.
+
+With 100 personas, the margin of error on accuracy is about ±9 points, so these results are indicative only. Because L3 adds attitudes and recalled vote together, the pilot cannot say how much each one contributes.
+
+### Full validation *(pending)*
+
+| Layer | Cosine (nat.) | KL (nat.) | Mean KL (segments) | Invariance (SD) |
+|---|---|---|---|---|
+| L1 | – | – | – | – |
+| L2 | – | – | – | – |
+| L3 | – | – | – | – |
+| L4 | – | – | – | – |
+
+**Temperature sensitivity** (best survey layer):
 
 | Temperature | KL (nat.) | Mean KL (segments) | Macro-F1 | Invariance (SD) |
 |---|---|---|---|---|
@@ -105,33 +130,38 @@ Hypothesis, based on prior work in Germany and the EU: L1 performs poorly and L4
 
 ```
 synthetic-electorate-es/
-├── data/
-│   ├── raw/            # CIS microdata + Interior results (not committed)
-│   ├── interim/        # cleaned, labelled parquet
-│   └── processed/      # persona table + train/test split
-├── src/
-│   ├── data/           # download, parse, recode, weights
-│   ├── personas/       # layer definitions → prompt builder
-│   ├── generate/       # OpenAI client, caching, retries
-│   └── evaluate/       # metrics: cosine, KL, d, κ, F1, invariance
-├── notebooks/          # EDA + results figures
-├── configs/            # persona_dic_sentences.json (column -> sentence), generation.yaml
-├── results/            # metrics tables + figures
+├── data/                        # not committed
+│   ├── raw/                     # CIS microdata + Interior results
+│   ├── interim/                 # labelled parquet + codebook
+│   ├── processed/               # respondents, persona sample, persona texts
+│   └── outputs/                 # persona votes
+├── src/synthetic_electorate/
+│   ├── data/                    # load CIS data, build the respondent table
+│   ├── eda/                     # exploratory analysis
+│   ├── personas/                # sample.py (who) → pipeline.py (L1–L4 texts)
+│   ├── generate/                # answers.py (vote question)
+│   └── evaluate/                # metrics (not implemented yet)
+├── configs/                     # variable_map.yaml, persona_dic_sentences.json (column → sentence)
+├── results/                     # EDA tables + figures
 └── README.md
 ```
 
-## Quickstart *(planned)*
+## Quickstart
+
+Needs Python 3.11+, the CIS 3584 microdata in `data/raw/`, and a `.env` file in the project root with `OPENAI_API_KEY=...`.
 
 ```bash
 pip install -r requirements.txt
-python -m src.data.download        # fetch CIS + Interior data into data/raw
-python -m src.data.prepare         # clean, recode, weight, split
-python -m src.generate.run --layer L3
-python -m src.evaluate.run --layer L3
-python -m src.generate.run --layer L3 --temperature 0.3   # sensitivity check
+pip install -e .
+mkdir -p data/outputs
+python -m synthetic_electorate.data.prepare_cis --src data/raw/MD3584   # labelled parquet + codebook
+python -m synthetic_electorate.data.build_dataset   # respondents.parquet
+python -m synthetic_electorate.personas.sample      # persona_sample.parquet (100 personas)
+python -m synthetic_electorate.personas.pipeline    # personas_summary.json (100 gpt-4o calls)
+python -m synthetic_electorate.generate.answers     # personas_votes.json (400 gpt-4o-mini calls)
 ```
 
-Every run logs the model version, prompt template hash, temperature, seed and timestamp. Generated answers are cached so a run never pays twice.
+The last two steps call the OpenAI API. Each run repeats every call and overwrites the previous output.
 
 ---
 
@@ -151,5 +181,6 @@ This project doesn't forecast elections or recommend votes. It evaluates a metho
 - Argyle et al. (2023). *Out of One, Many: Using Language Models to Simulate Human Samples.* Political Analysis.
 - von der Heyde, Haensch & Wenz (2025). *Vox Populi, Vox AI? Using Large Language Models to Estimate German Vote Choice.* Social Science Computer Review.
 - von der Heyde, Haensch & Wenz (2024). *United in Diversity? Contextual Biases in LLM-Based Predictions of the 2024 European Parliament Elections.* arXiv:2409.09045.
+- Törnberg, P. et al. (2023). *Simulating Social Media Using Large Language Models to Evaluate Alternative News Feed Algorithms.* arXiv:2310.05984.
 - Bisbee et al. (2024). *Synthetic Replacements for Human Survey Data? The Perils of Large Language Models.* Political Analysis.
 - Barrie, C. *Generative AI for Social Science* (course materials, weeks 7–9).
