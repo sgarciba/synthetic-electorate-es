@@ -5,7 +5,7 @@ Reads:  data/processed/respondents.parquet
 Writes: data/processed/persona_sample.parquet
 
 Usage:
-    python -m synthetic_electorate.personas.sample
+    python -m synthetic_electorate.sample
 """
 
 import numpy as np

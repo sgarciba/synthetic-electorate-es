@@ -5,7 +5,7 @@ Reads:  data/processed/personas_summary.json, configs/variable_map.yaml
 Writes: data/outputs/votes_<model>_T<temperature>.json  (one file per run setting)
 
 Usage:
-    python -m synthetic_electorate.generate.answers
+    python -m synthetic_electorate.answers
 """
 
 

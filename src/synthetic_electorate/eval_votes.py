@@ -3,7 +3,7 @@ Stage 5. Vote: compare each persona's answer with the respondent's real vote int
 
 Reads:  data/outputs/votes_<run>.json, data/processed/persona_sample.parquet
 
-Same three questions as the media evaluation (metrics.py), for each layer:
+Same three questions as the media evaluation (eval_media.py), for each layer:
   1. Is each person right?           Cohen's kappa (+ accuracy, macro-F1), vs two baselines
   2. Is the overall mix right?       Jensen-Shannon divergence, overall and within age / sex
   3. Does it exaggerate group gaps?  Cramér's V of the vote by age / sex, LLM / real
@@ -12,8 +12,8 @@ The personas were drawn with probability proportional to PESO, so they already r
 weighted population: no weights are applied here.
 
 Usage:
-    python -m synthetic_electorate.evaluate.votes                       # default run (answers.RUN)
-    python -m synthetic_electorate.evaluate.votes data/outputs/x.json   # any votes file
+    python -m synthetic_electorate.eval_votes                       # default run (answers.RUN)
+    python -m synthetic_electorate.eval_votes data/outputs/x.json   # any votes file
 """
 
 import json
@@ -23,11 +23,11 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import accuracy_score, cohen_kappa_score, f1_score
 
-from synthetic_electorate.evaluate.metrics import GROUPS, cramers_v, fmt, js, verdict
+from synthetic_electorate.eval_media import GROUPS, cramers_v, fmt, js, verdict
 from synthetic_electorate.paths import OUTPUTS, PROCESSED
 
 
-DEFAULT_RUN = "gpt-4o-mini_T0.3"     # same as generate/answers.py RUN
+DEFAULT_RUN = "gpt-4o-mini_T0.3"     # same as answers.py RUN
 
 TARGETS = {
     "kappa":    0.40,   # pass if kappa >= 0.40 ("moderate" agreement)

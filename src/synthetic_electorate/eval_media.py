@@ -3,6 +3,9 @@ Stage 5. Media habits: compare the LLM's guesses with the real survey answers.
 
 Reads:  data/processed/persona_sample.parquet (real MEDIO_1, MEDIO_2, REDES)
         data/processed/personas_enrichment.csv (MEDIO_1_LLM, MEDIO_2_LLM, REDES_LLM)
+
+Usage:
+    python -m synthetic_electorate.eval_media
 """
 
 import pandas as pd

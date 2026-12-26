@@ -1,9 +1,13 @@
 """
-Stage 3b. Turn each sampled respondent into persona text, one text per layer (L1-L3, cumulative).
+Stage 3b. Turn each sampled respondent into persona text, one text per layer (L1-L4, cumulative).
+L1-L3 come from the survey answers; L4 adds the LLM's guesses of how the person gets political information.
 
 Reads:  data/processed/persona_sample.parquet, configs/persona_dic_sentences.json
 Writes: data/processed/personas_summary.json  ({REGISTRO_ID: {"L1": ..., "L2": ..., "L3": ..., "L4": ...}})
         data/processed/personas_enrichment.csv  (LLM predictions, one row per REGISTRO_ID)
+
+Usage:
+    python -m synthetic_electorate.personas
 """
 
 import json

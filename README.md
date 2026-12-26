@@ -86,7 +86,7 @@ The main experiment varies the layers, not the temperature: it runs at T = 0.3. 
 
 The L4 guesses are compared with the real answers, for each of the three variables, with one question per level:
 
-| Question | Metric | Target (`TARGETS` in `evaluate/metrics.py`) |
+| Question | Metric | Target (`TARGETS` in `eval_media.py`) |
 |---|---|---|
 | **Is each person right?** | Cohen's κ (with accuracy and the "always the most common answer" baseline) | κ ≥ 0.20 |
 | **Is the overall mix right?** | Jensen–Shannon divergence (0 = identical, 1 = completely different), overall and averaged within age groups and within sex | JS ≤ 0.10 |
@@ -158,9 +158,12 @@ synthetic-electorate-es/
 ├── src/synthetic_electorate/
 │   ├── data/                    # load CIS data, build the respondent table
 │   ├── eda/                     # exploratory analysis
-│   ├── personas/                # sample.py (who) → pipeline.py (L1–L4 texts)
-│   ├── generate/                # answers.py (vote question)
-│   └── evaluate/                # metrics.py (media guesses), votes.py (vote), both PASS/FAIL
+│   ├── sample.py                # who becomes a persona
+│   ├── personas.py              # L1–L4 texts + LLM media guesses
+│   ├── answers.py               # vote question
+│   ├── eval_media.py            # media guesses vs real answers, PASS/FAIL
+│   ├── eval_votes.py            # votes vs real intention, PASS/FAIL
+│   └── pipeline.py              # will run every step in order (not written yet)
 ├── configs/                     # variable_map.yaml, persona_dic_sentences.json (column → sentence)
 ├── results/                     # EDA tables + figures
 └── README.md
@@ -176,11 +179,11 @@ pip install -e .
 mkdir -p data/outputs
 python -m synthetic_electorate.data.prepare_cis --src data/raw/MD3584   # labelled parquet + codebook
 python -m synthetic_electorate.data.build_dataset   # respondents.parquet
-python -m synthetic_electorate.personas.sample      # persona_sample.parquet (N_SAMPLE = 1,000 personas)
-python -m synthetic_electorate.personas.pipeline    # personas_summary.json + personas_enrichment.csv (gpt-4o-mini)
-python -m synthetic_electorate.generate.answers     # votes_gpt-4o-mini_T0.3.json (4 calls per persona)
-python -m synthetic_electorate.evaluate.metrics     # media guesses vs real answers, PASS/FAIL
-python -m synthetic_electorate.evaluate.votes       # votes vs real intention, per layer, PASS/FAIL
+python -m synthetic_electorate.sample               # persona_sample.parquet (N_SAMPLE = 1,000 personas)
+python -m synthetic_electorate.personas             # personas_summary.json + personas_enrichment.csv (gpt-4o-mini)
+python -m synthetic_electorate.answers              # votes_gpt-4o-mini_T0.3.json (4 calls per persona)
+python -m synthetic_electorate.eval_media           # media guesses vs real answers, PASS/FAIL
+python -m synthetic_electorate.eval_votes           # votes vs real intention, per layer, PASS/FAIL
 ```
 
 `pipeline` and `answers` call the OpenAI API. Each run repeats every call and overwrites the previous output.
