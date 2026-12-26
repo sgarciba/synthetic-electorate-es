@@ -14,7 +14,7 @@ import pandas as pd
 from synthetic_electorate.paths import PROCESSED
 
 
-N_SAMPLE = 100                        # total personas to draw
+N_SAMPLE = 1000                       # total personas to draw
 STRAT_COLUMNS = ["EDADGRUPO", "SEXO"] # cells; each gets its PESO-weighted share of N_SAMPLE
 SEED = 42                             # fixed seed = same sample every run
 

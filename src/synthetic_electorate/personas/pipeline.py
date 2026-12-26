@@ -35,6 +35,8 @@ LAYERS = { # cumulative: L2 = L1 + L2 columns, etc.
 }
 
 ENRICH_COLUMNS = ["MEDIO_1_LLM", "MEDIO_2_LLM", "REDES_LLM"]
+ENRICH_MODEL = "gpt-4o-mini"
+ENRICH_TEMPERATURE = 0.7
 
 with open(CONFIGS / "persona_dic_sentences.json", encoding="utf-8") as f:
     sentences = json.load(f)
@@ -98,7 +100,7 @@ ENRICH_SCHEMA = {                               # the model can only answer with
 }
 
 
-def enrichment(summary, model="gpt-4o-mini", temperature=0.7):
+def enrichment(summary, model=ENRICH_MODEL, temperature=ENRICH_TEMPERATURE):
     """Ask an LLM to guess how this person gets political information (CIS P1 / P1a)."""
 
     medio_text = "\n".join(f"    - {o}" for o in MEDIO_OPTIONS)
@@ -137,21 +139,23 @@ def enrichment(summary, model="gpt-4o-mini", temperature=0.7):
 def main():
     df = pd.read_parquet(PROCESSED / "persona_sample.parquet")
     df = df.set_index(df['REGISTRO_ID'].astype(int))   # 205087.0 -> 205087
-    df = df.head(5).copy()
-    
+
     for layer, columns in LAYERS.items():
         df[layer] = df[columns].apply(persona_summary, axis=1)
-    
+
+    # LLM guesses
     answers = df["L3"].apply(enrichment)
     new_cols = pd.DataFrame(answers.tolist(), index=answers.index)
     df = df.join(new_cols)
     df["L4"] = df[LAYERS["L3"] + ENRICH_COLUMNS].apply(persona_summary, axis=1)
-    
+
     summary_df = df[list(LAYERS.keys()) + ["L4"]].copy()
     summary_df.to_json(PROCESSED / "personas_summary.json", orient="index", force_ascii=False)
 
     # LLM predictions as a table (join with persona_sample.parquet on REGISTRO_ID to compare)
     df[ENRICH_COLUMNS].to_csv(PROCESSED / "personas_enrichment.csv", index_label="REGISTRO_ID")
-    
+    print(f"Saved {len(df)} persona texts and guesses to {PROCESSED}")
+
+
 if __name__ == "__main__":
     main()
