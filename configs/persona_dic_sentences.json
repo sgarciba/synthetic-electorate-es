@@ -219,5 +219,50 @@
   },
   "PERSONALIDAD": {
     "template": "Eres una persona {value}."
+  },
+
+  "MEDIO_1_LLM": {
+    "template": "{value}",
+    "values": {
+      "Prensa, en formato impreso o digital": "Te informas sobre política sobre todo por la prensa, en papel o digital.",
+      "Televisión": "Te informas sobre política sobre todo por la televisión.",
+      "Radio": "Te informas sobre política sobre todo por la radio.",
+      "Redes sociales": "Te informas sobre política sobre todo por las redes sociales.",
+      "Contactos personales, reuniones, mítines, etc.": "Te informas sobre política sobre todo hablando con otras personas, en reuniones o mítines.",
+      "Otros medios": "Te informas sobre política sobre todo por otros medios.",
+      "No se informa, no le interesa la política": "No sueles informarte sobre política; no te interesa."
+    }
+  },
+  "MEDIO_2_LLM": {
+    "template": "{value}",
+    "values": {
+      "Prensa, en formato impreso o digital": "En segundo lugar, por la prensa, en papel o digital.",
+      "Televisión": "En segundo lugar, por la televisión.",
+      "Radio": "En segundo lugar, por la radio.",
+      "Redes sociales": "En segundo lugar, por las redes sociales.",
+      "Contactos personales, reuniones, mítines, etc.": "En segundo lugar, hablando con otras personas, en reuniones o mítines.",
+      "Otros medios": "En segundo lugar, por otros medios.",
+      "No se informa, no le interesa la política": null
+    }
+  },
+  "REDES_LLM": {
+    "template": "{value}",
+    "values": {
+      "No procede": null,
+      "Instagram": "La red social que más sigues para informarte de política es Instagram.",
+      "WhatsApp": "La red social que más sigues para informarte de política es WhatsApp.",
+      "TikTok": "La red social que más sigues para informarte de política es TikTok.",
+      "Facebook": "La red social que más sigues para informarte de política es Facebook.",
+      "YouTube": "La red social que más sigues para informarte de política es YouTube.",
+      "Twitter/X": "La red social que más sigues para informarte de política es X (antes Twitter).",
+      "Telegram": "La red social que más sigues para informarte de política es Telegram.",
+      "Twitch": "La red social que más sigues para informarte de política es Twitch.",
+      "Bluesky": "La red social que más sigues para informarte de política es Bluesky.",
+      "Reddit": "La red social que más sigues para informarte de política es Reddit.",
+      "En Internet (Google, foros, blogs, podcast)": "En internet te informas de política con buscadores, foros, blogs o pódcasts.",
+      "En redes de medios de comunicación (periódicos, televisión, radio...)": "En redes sociales sigues sobre todo las cuentas de periódicos, televisiones o radios.",
+      "En redes de organismos oficiales (Gobierno, Gobiernos autonómicos...)": "En redes sociales sigues sobre todo las cuentas de organismos oficiales, como el Gobierno.",
+      "Otras redes": "Para informarte de política sigues otras redes sociales."
+    }
   }
 }

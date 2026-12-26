@@ -15,12 +15,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from synthetic_electorate.paths import CONFIGS, INTERIM, PROCESSED
+from synthetic_electorate.config import CONFIGS, INTERIM, PROCESSED
 
 
 NOT_AN_ANSWER = re.compile(r"^(N\.S\.?|N\.C\.?|No procede\.?|No sabe, duda|N\.S\./No recuerda)$")
 KEEP_AS_IS = {"INTENCIONGR", "VOTOSIMG"}          # target: 9998/9999 are real categories
 NOT_CATEGORIES = {"EDADEXACTA", "ESCIDEOL", "PESO"}   # + every LIDERESVALORA_* (checked by prefix)
+NO_PROCEDE_IS_ANSWER = {"REDES"}  # "No procede" = social media is not a main source, so it is kept
 
 PARTY_BLOCS = ["IZQUIERDA", "CENTRO_IZQUIERDA", "CENTRO_DERECHA", "DERECHA"]
 NATIONAL_BASE = PARTY_BLOCS + ["BLANCO", "OTRO_PARTIDO"]
@@ -66,7 +67,8 @@ def set_missing(df, codebook):
         if col in KEEP_AS_IS or col not in codebook:
             continue
         labels = codebook[col]["values"]
-        bad_codes = [float(code) for code, label in labels.items() if NOT_AN_ANSWER.match(label.strip())]
+        bad_codes = [float(code) for code, label in labels.items() if NOT_AN_ANSWER.match(label.strip())
+                     and not (col in NO_PROCEDE_IS_ANSWER and label.startswith("No procede"))]
         if bad_codes:
             df[col] = df[col].mask(df[col].isin(bad_codes))
     return df
@@ -79,7 +81,8 @@ def map_code2values(df, codebook):
         if (col in NOT_CATEGORIES or col.startswith("LIDERESVALORA_")
                 or col not in codebook or not codebook[col]["values"]):
             continue
-        labels = {float(code): label for code, label in codebook[col]["values"].items()}
+        labels = {float(code): label.replace("(NO LEER) ", "")              # drop the interviewer note
+                  for code, label in codebook[col]["values"].items()}
         df[col] = df[col].map(labels)
     return df
 

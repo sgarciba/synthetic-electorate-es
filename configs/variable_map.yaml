@@ -597,7 +597,6 @@ L3_attitudes:
     PARTIDOGANAR / PARTIDOGUSTARR: P12 expected winner / P13 preferred winner
     FIDELID: P7 vote loyalty
     SISTEMAGO: C4 support for democracy
-    MEDIO_1, MEDIO_2, REDES: P1 / P1a information sources
 L4_recalled_vote_2023:
   recalled_vote:
     variable: RECUERDO
@@ -628,6 +627,24 @@ L4_recalled_vote_2023:
       9999: N.C.
     notes:
     - Combines PARTICIPACIONG (C1) and RECUVOTOGR (C1a, voters only, 0 = No procede). Raw C1a is RECUVOTOG.
+information_sources:
+  # Not a persona layer: the real answers that the LLM's predictions (MEDIO_1_LLM, MEDIO_2_LLM, REDES_LLM)
+  # are compared with. Also needed later to choose who is on each simulated platform.
+  main_source:
+    variable: MEDIO_1
+    cis_label: Medio por el que se informa sobre política y elecciones (primer lugar)
+    question: P1. ¿A través de qué medio se informa Ud. principalmente sobre política y elecciones? (primer lugar)
+  second_source:
+    variable: MEDIO_2
+    cis_label: Medio por el que se informa sobre política y elecciones (segundo lugar)
+    question: P1. ... ¿Y en segundo lugar?
+  social_network:
+    variable: REDES
+    cis_label: Red social seguida para tener información política y electoral
+    question: P1a. Asked only if MEDIO_1 or MEDIO_2 is 'Redes sociales'.
+    notes:
+    - '0 No procede = social media is not one of the two main sources (25,286 of 45,074). Kept as a real answer,
+      not turned into NaN.'
 weight:
   variable: PESO
   cis_label: Ponderación muestra total con ajuste por Estudios
