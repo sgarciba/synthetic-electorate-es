@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from synthetic_electorate.paths import CONFIGS, INTERIM, PROCESSED
+from synthetic_electorate.config import CONFIGS, INTERIM, PROCESSED
 
 
 NOT_AN_ANSWER = re.compile(r"^(N\.S\.?|N\.C\.?|No procede\.?|No sabe, duda|N\.S\./No recuerda)$")

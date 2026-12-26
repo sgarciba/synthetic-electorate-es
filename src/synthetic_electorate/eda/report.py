@@ -36,7 +36,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from synthetic_electorate.paths import INTERIM, PROCESSED, RESULTS
+from synthetic_electorate.config import INTERIM, PROCESSED, RESULTS
 
 OUT = RESULTS / "eda"
 TABLES = OUT / "tables"

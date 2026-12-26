@@ -35,7 +35,7 @@ from pathlib import Path
 import pandas as pd
 import pyreadstat
 
-from synthetic_electorate.paths import INTERIM, RAW  # absolute, work from any folder
+from synthetic_electorate.config import INTERIM, RAW  # absolute, work from any folder
 
 DEFAULT_WEIGHT = "PESO"
 # UTF-8 first; CIS syntax files declare windows-1252 (a superset of Latin-1 for

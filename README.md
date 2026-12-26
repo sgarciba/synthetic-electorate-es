@@ -45,14 +45,14 @@ Each respondent becomes a second-person persona prompt (*"You are a 34-year-old 
 Rules:
 - The **target (29N vote intention) is never in the prompt**.
 - **No invented fields in L1–L3**: only real survey answers. Invented details (as in Törnberg et al., 2023) are tested separately in L4.
-- **How L4 is made:** `gpt-4o-mini` (temperature 0.7) reads the L3 text and guesses the answers to the CIS questions on information sources (P1, P1a). It must choose from the CIS answer options, read from the codebook and enforced with a JSON schema. The guesses are saved as `MEDIO_1_LLM`, `MEDIO_2_LLM` and `REDES_LLM`, next to the real `MEDIO_1`, `MEDIO_2` and `REDES`, so they can be checked against what each person really said (section 5).
+- **How L4 is made:** `gpt-5.4-mini` (temperature 0.7) reads the L3 text and guesses the answers to the CIS questions on information sources (P1, P1a). It must choose from the CIS answer options, read from the codebook and enforced with a JSON schema. The guesses are saved as `MEDIO_1_LLM`, `MEDIO_2_LLM` and `REDES_LLM`, next to the real `MEDIO_1`, `MEDIO_2` and `REDES`, so they can be checked against what each person really said (section 5).
 - Respondents are split **80/20**: the 20% held out is used for final reporting.
 
 ### 2. Generation
 
 For each persona × layer, ask: *"En las próximas elecciones generales del 29 de noviembre 2026, ¿a qué partido votaría Ud.?"* The options are the 2026 candidacies in the CIS recode (`INTENCIONGR`), plus other party, blank vote, spoiled vote, would not vote and don't know yet.
 
-One model, zero-shot: `gpt-4o-mini`. The persona text is the system message, and the question and options are the user message.
+One model, zero-shot: `gpt-5.4-mini` (the pilot used `gpt-4o-mini`). The persona text is the system message, and the question and options are the user message.
 
 Temperature = **0.3**. The persona picks one code from a closed list, so this step needs a consistent choice, not varied text. The trade-off is that low values favour each persona's most likely party, which can narrow the spread of votes (see section 4).
 
@@ -86,7 +86,7 @@ The main experiment varies the layers, not the temperature: it runs at T = 0.3. 
 
 The L4 guesses are compared with the real answers, for each of the three variables, with one question per level:
 
-| Question | Metric | Target (`TARGETS` in `eval_media.py`) |
+| Question | Metric | Target (`MEDIA_TARGETS` in `config.py`) |
 |---|---|---|
 | **Is each person right?** | Cohen's κ (with accuracy and the "always the most common answer" baseline) | κ ≥ 0.20 |
 | **Is the overall mix right?** | Jensen–Shannon divergence (0 = identical, 1 = completely different), overall and averaged within age groups and within sex | JS ≤ 0.10 |
@@ -100,6 +100,34 @@ The L4 guesses are compared with the real answers, for each of the three variabl
 ---
 
 ## Results
+
+### First full run (1,000 personas): insights and recommendations
+
+`gpt-5.4-mini`, one answer per persona and layer, enrichment T = 0.7, vote T = 0.3. 974 personas with a stated intention.
+
+| | κ | Accuracy | JS overall | JS within age / sex | Gate |
+|---|---|---|---|---|---|
+| Baseline: always PSOE | 0.00 | 31% | 0.48 | 0.49 / 0.48 | – |
+| Baseline: same as 2023 | 0.38 | 48% | 0.25 | 0.27 / 0.25 | – |
+| L1 (demographics, social position) | 0.06 | 27% | 0.20 | 0.25 / 0.23 | FAIL |
+| L2 (+ attitudes) | 0.41 | 54% | 0.18 | 0.20 / 0.18 | FAIL |
+| **L3 (+ 2023 vote)** | **0.45** | **56%** | **0.09** | 0.12 / 0.10 | FAIL |
+| L4 (+ media guesses) | 0.45 | 56% | 0.10 | 0.13 / 0.11 | FAIL |
+
+**Insights**
+- **Better than the baselines, not good enough for the gate.** L3 beats "same as 2023" on every measure, but the vote mix is just above the JS target within age and within sex.
+- **Attitudes carry the signal.** Ideology and leader ratings take κ from 0.06 to 0.41. The 2023 vote adds a little more, and the media guesses add nothing.
+- **The personas repeat the 2023 vote.** Loyal voters are 95% right, but people who change party are only 14% right, and they make 93% of the errors among 2023 party voters. First-time voters are not the problem: 5% of all errors.
+- **Big parties are over-predicted.** PSOE 43% vs 31% real, PP 26% vs 17%. VOX, undecided voters and regional or new parties are under-predicted (Compromís 1 vs 15, EH Bildu 5 vs 11, Frente Amplio 0 vs 27).
+- **2023 Sumar voters are lost.** The LLM sends them to PSOE or Podemos. It doesn't know Frente Amplio as Sumar's successor or link Valencian Sumar voters to Compromís.
+- **Media guesses are stereotyped by age.** The age gap in news source is 2.2× the real one, and the second source is no better than chance (κ 0.03).
+
+**Recommendations**
+1. Describe the 2026 parties in the vote options (for example, Frente Amplio as Sumar's successor), and show only the parties that stand in the persona's region.
+2. Add the unused leader ratings (`LIDERESVALORA_5–7`: Delgado, Rufián, Montero) to L2, and `PROBVOTO` (likelihood of voting) to help with undecided voters and non-voters.
+3. Add the province (`PROV`), and add region to the evaluation groups. Small regions need oversampling.
+4. Don't add `CERCANIA` or `SIMPATIA`: they are almost the vote itself.
+5. Justify the gate targets, for example against the spread between real polls, before reporting PASS or FAIL as a finding.
 
 ### Pilot: individual level (100 personas)
 
@@ -158,12 +186,12 @@ synthetic-electorate-es/
 ├── src/synthetic_electorate/
 │   ├── data/                    # load CIS data, build the respondent table
 │   ├── eda/                     # exploratory analysis
+│   ├── config.py                # every setting: folders and files, sample size, layers, models, targets
+│   ├── pipeline.py              # runs every step in order (the only entry point)
 │   ├── sample.py                # who becomes a persona
 │   ├── personas.py              # L1–L4 texts + LLM media guesses
 │   ├── answers.py               # vote question
-│   ├── eval_media.py            # media guesses vs real answers, PASS/FAIL
-│   ├── eval_votes.py            # votes vs real intention, PASS/FAIL
-│   └── pipeline.py              # will run every step in order (not written yet)
+│   └── evaluation/              # eval_media.py (media guesses), eval_votes.py (votes), both PASS/FAIL
 ├── configs/                     # variable_map.yaml, persona_dic_sentences.json (column → sentence)
 ├── results/                     # EDA tables + figures
 └── README.md
@@ -176,17 +204,14 @@ Needs Python 3.11+, the CIS 3584 microdata in `data/raw/`, and a `.env` file in 
 ```bash
 pip install -r requirements.txt
 pip install -e .
-mkdir -p data/outputs
-python -m synthetic_electorate.data.prepare_cis --src data/raw/MD3584   # labelled parquet + codebook
-python -m synthetic_electorate.data.build_dataset   # respondents.parquet
-python -m synthetic_electorate.sample               # persona_sample.parquet (N_SAMPLE = 1,000 personas)
-python -m synthetic_electorate.personas             # personas_summary.json + personas_enrichment.csv (gpt-4o-mini)
-python -m synthetic_electorate.answers              # votes_gpt-4o-mini_T0.3.json (4 calls per persona)
-python -m synthetic_electorate.eval_media           # media guesses vs real answers, PASS/FAIL
-python -m synthetic_electorate.eval_votes           # votes vs real intention, per layer, PASS/FAIL
+python -m synthetic_electorate.data.prepare_cis --src data/raw/MD3584   # once: CIS files into data/interim/
+python -m synthetic_electorate.pipeline data                            # once: respondents.parquet
+python -m synthetic_electorate.pipeline                                 # sample, personas, answers, evaluate
 ```
 
-`pipeline` and `answers` call the OpenAI API. Each run repeats every call and overwrites the previous output.
+Steps can also be run on their own, in the order given, e.g. `python -m synthetic_electorate.pipeline evaluate` or `... pipeline sample personas`. The `data` step (rebuild respondents.parquet) and the `eda` step (exploratory tables and figures) are not part of the default run: run `... pipeline data` first on a fresh checkout. All settings are in `src/synthetic_electorate/config.py`.
+
+`personas` and `answers` call the OpenAI API (`N_SAMPLE` × 1 and × 4 calls). Each run repeats every call and overwrites the previous output.
 
 ---
 
